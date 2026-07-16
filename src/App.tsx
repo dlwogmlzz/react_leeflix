@@ -5,27 +5,54 @@ import Header from './components/Header'
 function Home() {
 
   const [movies, setMovies] = useState<any[]>([]);
+  const [page, setPage] = useState(1); // 페이지 번호 상태 추가.
   const API_KEY = "1b8f948eca58b0fede65ee9263f74f54";
 
+  // 영화 API가져오기
   useEffect(() => {
-    fetch(``)
-  })
+    fetch(`https://api.themoviedb.org/3/movie/top_rated?api_key=${API_KEY}&language=ja-JP&page=${page}`)
+      .then((res) => res.json())
+      .then((data) => {
+        console.log(data);
+        setMovies((prev) => {
+          // 기존 ID들을 저장
+          const existingIds = prev.map((m) => m.id);
+          
+          // 새로 받은 결과(data.results) 중, 기존 ID에 없는 것만 골라냄
+          const filteredNewMovies = data.results.filter(
+            (m: any) => !existingIds.includes(m.id)
+          );
+          
+          // 기존 데이터 + 새로 필터링된 데이터 합치기
+          return [...prev, ...filteredNewMovies];
+        });
+      });
+  }, [page]);
 
   return (
-    <div className="bg-black h-screen p-10 text-white font-bold">
-      <h1 className="text-3xl mb-4">홈 화면</h1>
-      <Link to="/login" className="text-blue-400 underline text-xl">
-        로그인 페이지로 가기
-      </Link>
+    <div className="bg-black min-h-screen p-10 text-white">
+      <h1 className="text-3xl font-bold mb-8">人気急上昇中の映画</h1>
 
       {/* 영화 포스터 영역 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="h-60 bg-gray-800 rounded-lg hover:scale-105 trasition-transform duration-300">
-            <p className="text-white p-4">영화{i}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 justify-items">
+        {movies.map((movie) => (
+          <div key={`${movie.id}-${page}`}>
+            <img 
+              src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+              alt={movie.title}
+              className="rounded-lg"
+            />
+            <p className="mt-2 text-sm">{movie.title}</p>
           </div>
         ))}
       </div>
+
+      <button
+        onClick={() => setPage(prev => prev + 1)}
+        className="mt-10 w-full p-4 bg-gray-800 rounded-lg hover:bg-gray-700"
+      >
+        もっと見る(現在のページ: {page})
+      </button>
     </div>
   )
 }
