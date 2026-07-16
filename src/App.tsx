@@ -7,6 +7,7 @@ function Home() {
   const [movies, setMovies] = useState<any[]>([]);
   const [page, setPage] = useState(1); // 페이지 번호 상태 추가.
   const API_KEY = "1b8f948eca58b0fede65ee9263f74f54";
+  const [selectedMovie, setSelectedMovie] = useState<any>(null); // 클릭된 영화 저장
 
   // 영화 API가져오기
   useEffect(() => {
@@ -34,19 +35,30 @@ function Home() {
       <h1 className="text-3xl font-bold mb-8">人気急上昇中の映画</h1>
 
       {/* 영화 포스터 영역 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 justify-items">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
         {movies.map((movie) => (
-          <div key={`${movie.id}-${page}`}>
+          <div 
+            key={`${movie.id}-${page}`} 
+            className="group w-full"
+            onClick={() => setSelectedMovie(movie)}
+          >
             <img 
               src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
               alt={movie.title}
-              className="rounded-lg"
+              className="rounded-lg w-full object-cover aspect-[2/3] object-cover"
             />
-            <p className="mt-2 text-sm">{movie.title}</p>
+            <p className="mt-2 text-sm text-gray-300 group-hover:text-white line-clamp-1">
+              {movie.title}
+            </p>
           </div>
         ))}
       </div>
 
+      {/* 모달 영역 */}
+      {selectedMovie && (
+        <div className="fixed inset-0 ...">
+        </div>
+      )}
       <button
         onClick={() => setPage(prev => prev + 1)}
         className="mt-10 w-full p-4 bg-gray-800 rounded-lg hover:bg-gray-700"
