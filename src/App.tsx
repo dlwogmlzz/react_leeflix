@@ -35,17 +35,17 @@ function Home() {
       <h1 className="text-3xl font-bold mb-8">人気急上昇中の映画</h1>
 
       {/* 영화 포스터 영역 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
         {movies.map((movie) => (
           <div 
             key={`${movie.id}-${page}`} 
-            className="group w-full"
-            onClick={() => setSelectedMovie(movie)}
+            className="group cursor-pointer w-full"
+            onClick={() => setSelectedMovie(movie)} // 클릭 시 모달 창 열림.
           >
             <img 
               src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
               alt={movie.title}
-              className="rounded-lg w-full object-cover aspect-[2/3] object-cover"
+              className="rounded-lg w-full object-cover aspect-[2/3]"
             />
             <p className="mt-2 text-sm text-gray-300 group-hover:text-white line-clamp-1">
               {movie.title}
@@ -54,9 +54,12 @@ function Home() {
         ))}
       </div>
 
-      {/* 모달 영역 */}
+      {/* 모달 영역 (map 밖에서 처리!) */}
       {selectedMovie && (
-        <div className="fixed inset-0 ...">
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          onClick={() => setSelectedMovie(null)} // 배경 클릭 시 닫힘
+        >
         </div>
       )}
       <button
